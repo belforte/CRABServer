@@ -105,20 +105,11 @@ class CRAB3ProxyRenewer():
                     'uisource': getattr(self.config.MyProxy, 'uisource', ''),
                     'credServerPath': self.config.MyProxy.credpath,
                     'cleanEnvironment' : getattr(self.config.MyProxy, 'cleanEnvironment', False)}
-
         proxy = Proxy(proxycfg)
         userproxy = proxy.getProxyFilename(serverRenewer=True)
-        # try first with new username_CRAB
         with tempSetLogLevel(logger=self.logger, level=logging.ERROR):
             proxy.logonRenewMyProxy()
             timeleft = proxy.getTimeLeft(userproxy)
-        if not timeleft or timeleft <= 0:
-            # if that fails, try with old fashioned DN hash
-            del proxycfg['userName']
-            proxy = Proxy(proxycfg)
-            with tempSetLogLevel(logger=self.logger, level=logging.ERROR):
-                proxy.logonRenewMyProxy()
-                timeleft = proxy.getTimeLeft(userproxy)
         if timeleft is None or timeleft <= 0:
             self.logger.error("Impossible to retrieve proxy from %s for %s.", proxycfg['myProxySvr'], proxycfg['userDN'])
             self.logger.error("repeat the command in verbose mode")
